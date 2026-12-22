@@ -1,0 +1,1 @@
+function fit(){var s=Math.min(innerWidth/1600,innerHeight/900);var e=document.getElementById("stage");e.style.transform="scale("+s+")";e.style.margin=((900*s-900)/2)+"px "+((1600*s-1600)/2)+"px"}addEventListener("resize",fit);fit();
