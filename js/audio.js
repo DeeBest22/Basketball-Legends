@@ -12,7 +12,7 @@ const SFX=(()=>{
   cheer_score:2,crowd_groan:1,near_miss:2,crowd_loop:1,music:1,buzzer:1,tick:1,jump:1,land:1,sprint:1,powerup:1,pickup:1,click:1};
  function init(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=mute?0:0.9;master.connect(AC.destination);crowdG=AC.createGain();crowdG.gain.value=0;crowdG.connect(master);musicG=AC.createGain();musicG.gain.value=0;musicG.connect(master);
   for(const n in NAMES)for(let i=1;i<=NAMES[n];i++)load(n+'_'+i)}catch(e){}}
- function load(k){if(tried[k])return;tried[k]=1;const ex=['mp3','wav','ogg','m4a'],c=[];for(const e of ex)c.push('sounds/'+k+'.'+e);if(/_1$/.test(k))for(const e of ex)c.push('sounds/'+k.replace(/_1$/,'')+'.'+e);   // e.g. swish_1.mp3, then swish.mp3
+ function load(k){if(tried[k])return;tried[k]=1;const ex=['mp3'],c=[];for(const e of ex)c.push('sounds/'+k+'.'+e);if(/_1$/.test(k))for(const e of ex)c.push('sounds/'+k.replace(/_1$/,'')+'.'+e);   // e.g. swish_1.mp3, then swish.mp3
   (function tr(i){if(i>=c.length)return;const u=c[i],el=new Audio();el.preload='auto';el.addEventListener('canplaythrough',()=>{if(!aud[k]){aud[k]=el;found[k]=u;if(k==='crowd_loop_1')crowdReady();else if(k==='music_1'){if(musicLvl>0)startMusic()}else dec(k,u)}},{once:true});el.addEventListener('error',()=>tr(i+1),{once:true});el.src=u;el.load()})(0)}
  const lead={};
  function dec(k,u){if(!AC)return;fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>AC.decodeAudioData(a)).then(b=>{buf[k]=b;lead[k]=onset(b);if(k==='music_1'&&musicEl){try{musicEl.pause()}catch(e){}musicEl=null;musicSrc=null;if(musicLvl>0)startMusic()}}).catch(()=>{})}   // needs http; from disk the slower <audio> fallback is used

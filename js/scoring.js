@@ -8,7 +8,7 @@ function scoreCheck(){
   if(GAME.pause>0||GAME.over>0)return;
   if(!CLN.en){if(!left){GAME.p+=b.d>=THREE?3:2;sfxScore(b,true)}return}
   const pts=b.d>=THREE?3:2;{const s=STATS[left?'c':'p'];s.fgm++;if(pts===3)s.tp++}
-  if(left){GAME.c+=pts;GAME.last='c';cry={t:0,dur:1.92,w:1};cryC={t:0,dur:2.16,a:'rejoice',w:1}}else{GAME.p+=pts;GAME.last='p';cry={t:0,dur:2.16,a:'rejoice',w:1};cryC={t:0,dur:1.92,w:1}}
+  if(left){GAME.c+=pts;GAME.last='c';cry={t:0,dur:1.92,w:1};cryC={t:0,dur:2.16,a:'rejoice',w:1}}else{GAME.p+=pts;try{window.YTP&&YTP.score(GAME.p)}catch(e){}GAME.last='p';cry={t:0,dur:2.16,a:'rejoice',w:1};cryC={t:0,dur:1.92,w:1}}
   GAME.pause=2.4;sfxScore(b,!left);if(GAME.bz>0){GAME.bzHit=1;GAME.bzT0=performance.now()}}   // scored after the clock hit 0 with the ball already in the air = BUZZER BEATER
 const FD={t:0},CD={t:0};   // FD = fade-in after the blackout, CD = 3 s countdown before a match
 function gameStep(dt){

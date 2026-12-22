@@ -16,7 +16,7 @@
  // Score: the best single-match score is what YouTube shows, and it is the same value kept in the save ('hooplegends.best')
  window.YTP={score(n){n=Math.floor(+n)||0;if(!IN)return;const b=parseInt(HLStore.getItem('hooplegends.best')||'0',10)||0,v=Math.max(n,b);if(!(v>0)||v>Number.MAX_SAFE_INTEGER)return;if(v>b)HLStore.setItem('hooplegends.best',String(v));try{yt.engagement.sendScore({value:v}).catch(()=>{})}catch(e){}},   // always sends the best score (YouTube keeps the highest), so it always matches the save
   ad(){}};   // ads removed   // interstitial at a natural break (full time)
- if(!IN)return;
+ if(!IN){addEventListener('DOMContentLoaded',()=>{const l=$('bootLd');if(l)l.remove()});return}
  // Pause / resume: freeze everything (game loop via the pause screen, audio, CSS animations in the menus) between onPause and onResume
  const fz=d=>{try{if(d.getElementById('ytFz'))return;const s=d.createElement('style');s.id='ytFz';s.textContent='*,*::before,*::after{animation-play-state:paused!important;transition:none!important}';d.head.appendChild(s)}catch(e){}},
   uf=d=>{try{const s=d.getElementById('ytFz');if(s)s.remove()}catch(e){}},
@@ -28,10 +28,11 @@
  yt.system.onAudioEnabledChange(en=>{try{SFX.setMute(!en)}catch(e){}});
  // Ready signals: firstFrameReady as soon as the page shell is on screen (called from index.html), THEN, at least two frames later, gameReady once the main menu is loaded and the saved data is in
  let ffr=0,rdy=0,menuOk=0,dataOk=0,wait=0;
- const gr=()=>{if(rdy||wait||!ffr||!menuOk||!dataOk)return;wait=1;requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{rdy=1;try{yt.game.gameReady()}catch(e){console.error(e)}},100)))};
+ const gr=()=>{if(rdy||wait||!ffr||!menuOk||!dataOk)return;wait=1;requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{rdy=1;const l=$('bootLd');if(l)l.remove();try{yt.game.gameReady()}catch(e){console.error(e)}},100)))};
  const ff=()=>{if(ffr)return;try{yt.game.firstFrameReady();ffr=1}catch(e){console.error(e)}gr()};
- window.YTFF=ff;
+ // report the first frame only after the loading screen has really been painted (timer = fallback if frames are throttled)
+ window.YTFF=()=>{requestAnimationFrame(()=>requestAnimationFrame(ff));setTimeout(ff,500)};
  window.YTMENU=()=>{menuOk=1;gr()};   // the main menu iframe has really loaded
- addEventListener('DOMContentLoaded',()=>{ff();setTimeout(()=>{ff();menuOk=dataOk=1;gr()},3500)});   // safety net only: counted from when all scripts have run
- yt.game.loadData().then(s=>{try{const o=JSON.parse(s||'null');if(o&&o.d&&typeof o.d==='object')cache=o.d}catch(e){}},()=>{}).then(()=>{loaded=true;dataOk=1;const sf=$('selFrame');if(sf){try{sf.contentWindow.location.reload()}catch(e){}}gr()});
+ addEventListener('DOMContentLoaded',()=>{setTimeout(()=>{ff();menuOk=dataOk=1;gr()},3500)});   // safety net only: counted from when all scripts have run
+ yt.game.loadData().then(s=>{try{const o=JSON.parse(s||'null');if(o&&o.d&&typeof o.d==='object')cache=o.d}catch(e){}},()=>{}).then(()=>{loaded=true;dataOk=1;const sf=$('selFrame');if(sf&&Object.keys(cache).length){try{sf.contentWindow.location.reload()}catch(e){}}gr()});
 })();

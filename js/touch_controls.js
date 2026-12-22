@@ -35,7 +35,7 @@
    const want=b.on?1:near(b,bx)?.14:idle?.32:b.a;   // pressed: solid | a player behind it: ghost | resting: semi-transparent | untouched for 4 s: dimmer
    b.al=b.al==null?want:b.al+(want-b.al)*Math.min(1,dt*(want<b.al?14:5));   // fades out fast (so it gets out of the way), back in slowly
    const[x,y]=pos(b),s=b.on?.9:1,d=b.r*2*s,k=d/Math.max(im.naturalWidth,im.naturalHeight);
-   ctx.globalAlpha=b.al;ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=b.al>.4?12:0;ctx.shadowOffsetY=b.on?2:5;
+   ctx.globalAlpha=b.al;ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=0;ctx.shadowOffsetY=b.on?2:5;
    ctx.drawImage(im,x-im.naturalWidth*k/2,y-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k)}
   ctx.restore()};
  // portrait phones: ask to rotate (a plain overlay; the match itself and its controls are all on the canvas)
